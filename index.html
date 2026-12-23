@@ -1,0 +1,115 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Faqat sen uchun</title>
+<meta name="claude:search" content="Romantik sovg‘a sahifasi. Sana bilan ochiladi, ko‘p tillarda «seni sevaman» yoziladi va matndan yasalgan atirgul ochiladi.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#0c0208;color:#ffe9f1;font-family:'Cormorant Garamond',serif}
+body{background:radial-gradient(circle at 50% 40%,#46092a,#0c0208 70%)}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.s{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);text-align:center}
+[hidden]{display:none!important}
+h1{font:500 48px 'Cormorant Garamond',serif}
+#dots{display:flex;gap:4px}#dots i{width:28px;height:36px;border:1px solid #7b3a57;border-radius:6px;font:22px/34px serif}
+#dots i:nth-child(3),#dots i:nth-child(5){margin-left:12px}
+#pad{display:grid;grid-template-columns:repeat(3,68px);gap:12px}
+button{height:68px;border-radius:50%;border:1px solid #6d2c4b;background:#ffffff0c;color:inherit;font:26px serif;cursor:pointer}
+button:active,button:focus-visible{background:#d6246e}
+.no{animation:no .4s}@keyframes no{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#count{position:fixed;left:22px;top:calc(env(safe-area-inset-top) + 24px);font-size:16px;opacity:.9}
+#count b{display:block;font-size:36px;font-weight:500}
+#code{position:fixed;left:14px;right:14px;max-width:460px;margin:auto;bottom:calc(env(safe-area-inset-bottom) + 24px);height:170px;padding:12px;border:1px solid #ffffff1c;border-radius:12px;background:#10030ad9;font:12px/22px monospace;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;white-space:nowrap}
+@media(max-height:680px){#lock{gap:6px}h1{font-size:36px}#pad{grid-template-columns:repeat(3,54px);gap:8px}button{height:54px}}
+@media(max-height:500px){#lock{display:block;overflow:auto}#lock>*{margin:8px auto;justify-content:center}}
+button{touch-action:manipulation}
+#end{justify-content:flex-end;padding-bottom:12vh;pointer-events:none;text-shadow:0 0 18px #000,0 0 8px #000}
+#end h2{font:400 68px 'Great Vibes',cursive}#end p{font-size:22px;max-width:320px}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="s" id="lock"><div>Faqat sen uchun</div><h1 id="name"></h1><p>Biz tanishgan kunni kiriting</p><div id="dots"></div><div id="pad"></div></div>
+<div id="count" hidden><b id="n">0</b>marta «seni sevaman»<br><span id="l">0</span> tilda</div>
+<div id="code" hidden></div>
+<div class="s" id="end" hidden><h2 id="name2"></h2><p id="msg"></p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ===== SHU YERNI O‘ZGARTIRING =====
+const ISM="Feruza", SANA="01112026" /* kun oy yil */, XABAR="Seni har kuni yangidan sevaman 🤍";
+// ==================================
+const L="O‘zbek:Seni sevaman|English:I love you|Русский:Я тебя люблю|Türkçe:Seni seviyorum|Қазақ:Мен сені сүйемін|Кыргызча:Мен сени сүйөм|Тоҷикӣ:Ман туро дӯст медорам|Azərbaycan:Mən səni sevirəm|Türkmen:Men seni söýýärin|Татар:Мин сине яратам|Français:Je t’aime|Español:Te quiero|Italiano:Ti amo|Deutsch:Ich liebe dich|Português:Eu te amo|Nederlands:Ik hou van jou|Svenska:Jag älskar dig|Norsk:Jeg elsker deg|Dansk:Jeg elsker dig|Suomi:Rakastan sinua|Eesti:Ma armastan sind|Latviešu:Es tevi mīlu|Lietuvių:Aš tave myliu|Polski:Kocham cię|Čeština:Miluji tě|Slovenčina:Ľúbim ťa|Magyar:Szeretlek|Română:Te iubesc|Български:Обичам те|Српски:Волим те|Hrvatski:Volim te|Українська:Я тебе кохаю|Ελληνικά:Σ’ αγαπώ|Shqip:Të dua|العربية:أحبك|فارسی:دوستت دارم|עברית:אני אוהב אותך|हिन्दी:मैं तुमसे प्यार करता हूँ|বাংলা:আমি তোমাকে ভালোবাসি|中文:我爱你|日本語:愛してる|한국어:사랑해|Tiếng Việt:Anh yêu em|ไทย:ฉันรักคุณ|Indonesia:Aku cinta kamu|Tagalog:Mahal kita|Kiswahili:Nakupenda|Latina:Te amo|Cymraeg:Rwy’n dy garu di|ქართული:მიყვარხარ|Afrikaans:Ek is lief vir jou|Íslenska:Ég elska þig|Gaeilge:Is breá liom thú|Euskara:Maite zaitut|Català:T’estimo|Galego:Quérote|Slovenščina:Ljubim te|Македонски:Те сакам|Беларуская:Я цябе кахаю|Монгол:Би чамд хайртай|Հայերեն:Ես քեզ սիրում եմ|Bahasa Melayu:Saya cintakan kamu|Kurdî:Ez te hez dikim|தமிழ்:நான் உன்னை காதலிக்கிறேன்|తెలుగు:నేను నిన్ను ప్రేమిస్తున్నాను|اردو:میں تم سے پیار کرتا ہوں|Hawaiʻi:Aloha wau iā ʻoe|Esperanto:Mi amas vin|isiZulu:Ngiyakuthanda|Soomaali:Waan ku jeclahay|Malti:Inħobbok|Lëtzebuergesch:Ech hunn dech gär|Bosanski:Volim te|Pilipinas (Bisaya):Gihigugma tika".split("|").map(s=>s.split(":"));
+const $=id=>document.getElementById(id);
+$("name").textContent=$("name2").textContent=ISM;$("msg").textContent=XABAR;
+let typed="";const dots=$("dots");dots.innerHTML="<i></i>".repeat(8);
+["1","2","3","4","5","6","7","8","9","","0","⌫"].forEach(k=>{const b=document.createElement(k?"button":"span");b.textContent=k;if(k)b.onclick=()=>key(k);$("pad").append(b)});
+addEventListener("keydown",e=>{if(/^\d$/.test(e.key))key(e.key);if(e.key==="Backspace")key("⌫")});
+function key(k){if($("lock").hidden)return;typed=k==="⌫"?typed.slice(0,-1):(typed+k).slice(0,8);
+[...dots.children].forEach((d,i)=>d.textContent=typed[i]||"");
+if(typed.length===8){if(typed===SANA)start();else{dots.className="no";setTimeout(()=>{dots.className="";typed="";[...dots.children].forEach(d=>d.textContent="")},450)}}}
+let t0=0;
+function start(){$("lock").hidden=true;$("count").hidden=$("code").hidden=false;t0=performance.now();let i=0;
+const id=setInterval(()=>{const [a,b]=L[i],d=document.createElement("div");d.textContent=`${i+1}  ['${a}', '${b}'],`;$("code").append(d);if($("code").children.length>7)$("code").firstChild.remove();
+i++;$("l").textContent=i;$("n").textContent=Math.round(22000*i/L.length).toLocaleString("ru");
+if(i===L.length){clearInterval(id);setTimeout(()=>{$("code").hidden=true},900);setTimeout(()=>{$("end").hidden=false;$("n").textContent="22 001 🤍"},14000)}},140)}
+
+const c=$("c"),x=c.getContext("2d");
+const rain=Array.from({length:120},(_,i)=>({x:Math.random(),y:Math.random(),v:.01+Math.random()*.03,i}));
+const spr=L.map(l=>{const s=document.createElement("canvas");s.width=200;s.height=32;const g=s.getContext("2d");g.font="22px serif";g.fillStyle="#ff8fc0";g.textAlign="center";g.fillText(l[1],100,23,196);return s});
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.insertBefore(R.domElement,c.nextSibling);R.domElement.style.cssText="position:fixed;inset:0";
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,100),rose=new THREE.Group();scene.add(rose);
+function size(){const w=innerWidth,h=innerHeight;c.width=w;c.height=h;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}size();onresize=size;
+scene.add(new THREE.HemisphereLight(0xffd9ea,0x26040f,.55));
+const sun=new THREE.DirectionalLight(0xffffff,.65);sun.position.set(3,6,4);scene.add(sun);
+const rim=new THREE.DirectionalLight(0xff6aa8,.6);rim.position.set(-5,2,-4);scene.add(rim);
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+// yaproq rasmi: rang o'tishi, tomirlar, yozuvlar
+function skin(leaf){const s=document.createElement("canvas");s.width=s.height=512;const g=s.getContext("2d");
+const gr=g.createLinearGradient(0,512,0,0);gr.addColorStop(0,"#4a4a4a");gr.addColorStop(.55,"#a8a8a8");gr.addColorStop(1,"#e8e8e8");g.fillStyle=gr;g.fillRect(0,0,512,512);
+g.strokeStyle="#ffffff";for(let i=0;i<44;i++){const e=i/43*512;g.globalAlpha=.08+rnd()*.14;g.lineWidth=.5+rnd()*1.6;g.beginPath();g.moveTo(256,leaf?512-i*11:520);
+g.quadraticCurveTo(leaf?256+(i%2?90:-90):256+(e-256)*.35,leaf?470-i*11:300,leaf?(i%2?512:0):e,leaf?400-i*11:0);g.stroke()}
+g.font="13px serif";g.fillStyle="#fff";for(let y=12,n=0;y<512;y+=15){for(let X=-rnd()*80;X<512;){const t=L[n++*7%L.length][1];g.globalAlpha=.2+rnd()*.5;g.fillText(t,X,y+Math.sin(X/70)*5);X+=g.measureText(t).width+9}}
+if(leaf){g.globalAlpha=.6;g.lineWidth=6;g.beginPath();g.moveTo(256,512);g.lineTo(256,0);g.stroke()}
+else{g.globalAlpha=.35;g.lineWidth=14;g.strokeRect(0,-2,512,530)}
+const t=new THREE.CanvasTexture(s);t.anisotropy=4;return t}
+function sheet(f,nu,nv,mat){const g=new THREE.PlaneGeometry(1,1,nu,nv),p=g.attributes.position,uv=g.attributes.uv;
+for(let i=0;i<p.count;i++){const q=f(uv.getX(i)*2-1,uv.getY(i));p.setXYZ(i,q[0],q[1],q[2])}g.computeVertexNormals();return new THREE.Mesh(g,mat)}
+const mk=(tex,col,glow)=>new THREE.MeshStandardMaterial({map:tex,emissiveMap:tex,color:col,emissive:col,emissiveIntensity:glow,roughness:.62,side:THREE.DoubleSide});
+const skins=[skin(),skin(),skin()],petals=[],mats=[];
+const N=52;
+for(let k=0;k<N;k++){const d=k/(N-1),a0=k*2.39996+rnd()*.2,len=1.05+d*.85+rnd()*.12,width=.5+d*.72,t0=.04+d*.75,t1=-.28+d*1.75+rnd()*.2,ph=rnd()*6;
+const spine=[[.04+d*.2,-d*.16]];for(let i=1;i<=40;i++){const v=i/40,th=t0+t1*v*v*v+Math.sin(v*3.14)*(.55-d*.2),p=spine[i-1];spine.push([p[0]+Math.sin(th)*len/40,p[1]+Math.cos(th)*len/40])}
+const f=(u,v)=>{const vv=v*(1-.13*Math.pow(u,4)-.035*Math.exp(-u*u*25)-.012*Math.sin(u*11+ph)*Math.sin(u*11+ph)),i=vv*40,j=Math.min(39,i|0),m=i-j,
+r=spine[j][0]+(spine[j+1][0]-spine[j][0])*m,y=spine[j][1]+(spine[j+1][1]-spine[j][1])*m,
+w=width*Math.pow(Math.sin(.12+vv*2.25),.8),a=a0+u*Math.min(2.1,w/(r+.22)),e=Math.pow(Math.abs(u),3)*vv,
+rr=r+d*.13*e+d*.1*Math.pow(vv,6)+Math.sin(u*5+ph)*.025*vv*vv;
+return[rr*Math.cos(a),y-d*.12*e+Math.sin(u*8+ph)*.028*Math.pow(vv,4),rr*Math.sin(a)]};
+const mat=mk(skins[k%3],new THREE.Color(),.3);mats.push({mat,l:.78+d*.22+rnd()*.08});
+const m=sheet(f,28,28,mat);petals.push({m,d});rose.add(m)}
+const lt=skin(true),gm=mk(lt,0x2f9a4c,.22);
+const curve=new THREE.CatmullRomCurve3([[0,-.05,0],[.1,-1.2,0],[-.08,-2.6,.05],[.05,-4.4,0]].map(a=>new THREE.Vector3(...a)));
+rose.add(new THREE.Mesh(new THREE.TubeGeometry(curve,60,.075,14),gm));
+const cup=new THREE.Mesh(new THREE.SphereGeometry(.27,24,16),gm);cup.position.y=-.17;cup.scale.y=1.1;rose.add(cup);
+// kosachabarglar
+for(let k=0;k<6;k++){const a=k*1.047;rose.add(sheet((u,v)=>{const r=.2+v*1.15,y=-.22-Math.sin(v*2)*.12-v*v*.55,w=.17*(1-v)*u;return[r*Math.cos(a)-w*Math.sin(a),y+Math.abs(w)*.4,r*Math.sin(a)+w*Math.cos(a)]},6,20,gm))}
+// barglar (arra tishli, tomirli)
+for(const [y,a,n] of [[-1.7,.2,1.5],[-2.35,3.3,1.7],[-3.2,1.1,1.25]]){rose.add(sheet((u,v)=>{const w=.52*Math.sin(Math.PI*Math.pow(v,.75))*(1+.07*((v*16)%1))*u,r=v*n,h=y+Math.sin(v*2.4)*.55+Math.abs(w)*.3;return[r*Math.cos(a)-w*Math.sin(a),h,r*Math.sin(a)+w*Math.cos(a)]},16,48,gm))}
+const dust=new THREE.BufferGeometry(),dp=[];for(let i=0;i<700;i++)dp.push((rnd()-.5)*12,(rnd()-.6)*11,(rnd()-.5)*12);
+dust.setAttribute("position",new THREE.Float32BufferAttribute(dp,3));
+const stars=new THREE.Points(dust,new THREE.PointsMaterial({color:0xffb3d1,size:.025,transparent:true,opacity:.8}));scene.add(stars);
+const falling=[];for(let i=0;i<14;i++){const m=sheet((u,v)=>[u*.17*Math.sin(.2+v*2.4),v*.34,u*u*.08+v*v*.08],8,8,mats[30+i].mat);m.userData={x:(rnd()-.5)*6,z:(rnd()-.5)*4,o:rnd()*9,s:.3+rnd()*.3};m.visible=false;scene.add(m);falling.push(m)}
+const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+const cols=[[0,"#e8246f"],[14,"#e8246f"],[17,"#e0102c"],[19.5,"#fff0f5"],[22,"#e8246f"]].map(a=>[a[0],new THREE.Color(a[1])]),col=new THREE.Color();
+function draw(now){const s=now/1000,W=c.width,H=c.height,t=t0?(now-t0)/1000:0;
+x.clearRect(0,0,W,H);x.globalAlpha=.18;for(const r of rain)x.drawImage(spr[r.i%spr.length],((r.x+s*r.v)%1)*(W+160)-160,r.y*H,120,19);
+rose.visible=t>0;
+let k=1;while(k<cols.length-1&&t>cols[k][0])k++;col.copy(cols[k-1][1]).lerp(cols[k][1],clamp((t-cols[k-1][0])/(cols[k][0]-cols[k-1][0])));
+for(const m of mats){m.mat.color.copy(col).multiplyScalar(m.l);m.mat.emissive.copy(m.mat.color)}
+for(const p of petals){const g=ease((t-1-p.d*6)/4),w=.25+.75*g;p.m.scale.set(w*Math.min(1,g*3),.5+.5*g,w*Math.min(1,g*3));p.m.visible=g>0;p.m.rotation.y=(1-g)*1.2}
+const near=ease((t-13)/3)*(1-ease((t-21)/3)),far=ease((t-23)/3),
+dist=(8.5-near*4.6+far*3.5)*Math.max(1,.62/cam.aspect),el=.55+near*.8-far*.2,ly=-.7+near*.8-far*.7;
+cam.position.set(0,ly+Math.sin(el)*dist,Math.cos(el)*dist);cam.lookAt(0,ly,0);
+rose.rotation.y=s*.25;stars.rotation.y=s*.03;
+for(const m of falling){const u=m.userData;m.visible=t>24;m.position.set(u.x+Math.sin(s+u.o)*.4,4-((s*u.s+u.o)%9),u.z);m.rotation.set(s*u.s*2,s+u.o,u.o)}
+R.render(scene,cam);requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+</script></body></html>
